@@ -2,9 +2,11 @@
 node_modules/
 **/node_modules/
 
-# Environment variables
+# Environment variables (templates are committed)
 .env
-.env.local
+.env.*
+!.env.example
+k8s/secret.yaml
 
 # Build outputs
 frontend/build/
@@ -20,3 +22,7 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Product images uploaded at runtime (multer writes here)
+backend/uploads/*
+!backend/uploads/.gitkeep

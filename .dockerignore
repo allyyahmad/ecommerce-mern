@@ -7,3 +7,6 @@ admin/.env
 *.log
 .git
 .gitignore
+.env
+backend/.env
+backend/uploads/*
