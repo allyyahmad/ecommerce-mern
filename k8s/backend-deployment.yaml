@@ -23,16 +23,21 @@ spec:
           env:
             - name: PORT
               value: "3000"
+            # Credentials come from the ecommerce-secrets Secret (see k8s/secret.example.yaml)
+            - name: MONGO_ROOT_USERNAME
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: MONGO_ROOT_USERNAME } }
+            - name: MONGO_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: MONGO_ROOT_PASSWORD } }
             - name: MONGODB_URI
-              value: mongodb://admin:admin1234@mongo-service:27017/?authSource=admin
+              value: mongodb://$(MONGO_ROOT_USERNAME):$(MONGO_ROOT_PASSWORD)@mongo-service:27017/?authSource=admin
             - name: JWT_SECRET
-              value: pikachuuu
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: JWT_SECRET } }
             - name: ADMIN_EMAIL
-              value: admin@example.com
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: ADMIN_EMAIL } }
             - name: ADMIN_PASSWORD
-              value: admin1234
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: ADMIN_PASSWORD } }
             - name: STRIPE_SECRET_KEY
-              value: sk_test_placeholder000000000000000000000000
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: STRIPE_SECRET_KEY } }
           resources:
             requests:
               cpu: 100m

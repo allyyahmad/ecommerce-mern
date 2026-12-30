@@ -7,10 +7,10 @@ pipeline {
     }
 
     environment {
-        // ---- EDIT THESE TWO BEFORE FIRST RUN -----------------------------
-        APP_REPO   = 'https://github.com/AliAhmad3892/ecommerce-mern.git'
-        TESTS_REPO = 'https://github.com/AliAhmad3892/ecommerce-mern-tests.git'
-        // ------------------------------------------------------------------
+        APP_REPO   = 'https://github.com/allyyahmad/ecommerce-mern.git'
+        TESTS_REPO = 'https://github.com/allyyahmad/ecommerce-mern-tests.git'
+        // Optional: where to send the report when the commit author has no e-mail
+        NOTIFY_FALLBACK = ''
         COMPOSE_FILE    = 'docker-compose-jenkins.yml'
         COMPOSE_PROJECT = 'forever'
     }
@@ -28,6 +28,17 @@ pipeline {
                 sh '''
                   set -eu
                   docker compose -p $COMPOSE_PROJECT -f $COMPOSE_FILE down -v || true
+                  # Throwaway credentials for this build's test stack (the stack and its
+                  # database volume are recreated on every run, so nothing needs to persist)
+                  rand() { head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \\n'; }
+                  {
+                    echo "MONGO_ROOT_USERNAME=admin"
+                    echo "MONGO_ROOT_PASSWORD=$(rand 16)"
+                    echo "JWT_SECRET=$(rand 32)"
+                    echo "ADMIN_EMAIL=admin@example.com"
+                    echo "ADMIN_PASSWORD=$(rand 12)"
+                    echo "STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-sk_test_not_configured}"
+                  } > .env
                   # Auto-detect EC2 public IP (IMDSv2 token-based, with fallback)
                   TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" --max-time 3 || true)
                   EC2_PUBLIC_IP=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" --max-time 3 http://169.254.169.254/latest/meta-data/public-ipv4 || true)
@@ -90,7 +101,11 @@ pipeline {
                     returnStdout: true
                 ).trim()
                 if (!pusherEmail?.contains('@')) {
-                    pusherEmail = 'qasimalik@gmail.com'   // safe fallback
+                    pusherEmail = env.NOTIFY_FALLBACK
+                }
+                if (!pusherEmail?.contains('@')) {
+                    echo 'No recipient for the report e-mail; skipping notification.'
+                    return
                 }
                 echo "Notifying pusher: ${pusherEmail}"
 

@@ -21,9 +21,9 @@ spec:
             - containerPort: 27017
           env:
             - name: MONGO_INITDB_ROOT_USERNAME
-              value: admin
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: MONGO_ROOT_USERNAME } }
             - name: MONGO_INITDB_ROOT_PASSWORD
-              value: admin1234
+              valueFrom: { secretKeyRef: { name: ecommerce-secrets, key: MONGO_ROOT_PASSWORD } }
           volumeMounts:
             - name: mongo-storage
               mountPath: /data/db

@@ -3,11 +3,11 @@ kind: Service
 metadata:
   name: mongo-service
 spec:
-  type: NodePort
+  # Only the backend talks to MongoDB, so keep it inside the cluster
+  type: ClusterIP
   selector:
     app: mongo
   ports:
     - protocol: TCP
       port: 27017
       targetPort: 27017
-      nodePort: 30317

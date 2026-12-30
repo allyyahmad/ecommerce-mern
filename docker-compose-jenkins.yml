@@ -6,8 +6,8 @@ services:
     container_name: jenkins_mongodb
     restart: always
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: admin1234
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
     ports:
       - "27018:27017"
     volumes:
@@ -23,11 +23,11 @@ services:
       - "4000:4000"
     environment:
       PORT: 4000
-      MONGODB_URI: mongodb://admin:admin1234@mongodb_jenkins:27017/?authSource=admin
-      JWT_SECRET: pikachuuu
-      ADMIN_EMAIL: admin@example.com
-      ADMIN_PASSWORD: admin1234
-      STRIPE_SECRET_KEY: your-stripe-key
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD}@mongodb_jenkins:27017/?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_not_configured}
     depends_on:
       - mongodb_jenkins
     volumes:
