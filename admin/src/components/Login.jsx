@@ -27,11 +27,6 @@ const Login = ({ setToken }) => {
     }
   };
 
-  React.useEffect(() => {
-    setEmail("admin@example.com");
-    setPassword("admin1234");
-  }, []);
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] relative overflow-hidden">
       {/* Decorative blobs */}
